@@ -1,0 +1,9 @@
+2026-12-24T08:46:40.509102+05:30 ubuntu-target sshd-session[2150]: Accepted password for aatif from 192.168.52.128 port 57724 ssh2
+2026-12-24T08:47:42.286658+05:30 ubuntu-target sshd-session[2254]: Failed password for aatif from 192.168.52.128 port 55858 ssh2
+2026-12-24T08:47:55.574101+05:30 ubuntu-target sshd-session[2254]: Failed password for aatif from 192.168.52.128 port 55858 ssh2
+2026-12-24T08:48:02.091273+05:30 ubuntu-target sshd-session[2254]: Failed password for aatif from 192.168.52.128 port 55858 ssh2
+2026-12-24T09:11:15.635629+05:30 ubuntu-target sshd-session[3766]: Accepted password for aatif from 192.168.52.128 port 40780 ssh2
+2026-12-24T09:27:34.870898+05:30 ubuntu-target sshd-session[4221]: Failed password for invalid user hacker from 192.168.52.128 port 45730 ssh2
+2026-12-24T09:27:39.594677+05:30 ubuntu-target sshd-session[4221]: Failed password for invalid user hacker from 192.168.52.128 port 45730 ssh2
+2026-12-24T09:27:44.979670+05:30 ubuntu-target sshd-session[4221]: Failed password for invalid user hacker from 192.168.52.128 port 45730 ssh2
+2026-12-24T09:28:19.540055+05:30 ubuntu-target sshd-session[4223]: Accepted password for aatif from 192.168.52.128 port 41720 ssh2
