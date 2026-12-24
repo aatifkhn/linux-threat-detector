@@ -2,7 +2,7 @@
 
 A Python security monitoring tool that collects Linux security events, stores them in MySQL, detects suspicious activity and raises alerts.
 
-**Status:** Work in progress (setting up the lab)
+**Status:** Work in progress (log collector done, building the parser)
 
 ## Why this project
 
