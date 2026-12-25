@@ -36,6 +36,27 @@ Bash, Python, MySQL
 - Target: Ubuntu Server
 - Both run as VMware virtual machines
 
+## Database setup
+
+1. Create the database and table:
+
+   ```bash
+   sudo mysql < schema.sql
+   ```
+
+2. Create a database user (run inside `sudo mysql`):
+
+   ```sql
+   CREATE USER 'detector'@'localhost' IDENTIFIED BY 'CHOOSE_A_PASSWORD';
+   GRANT ALL PRIVILEGES ON threat_detector.* TO 'detector'@'localhost';
+   ```
+
+3. Create a `.env` file in the project folder:
+
+   ```
+   DB_PASSWORD="CHOOSE_A_PASSWORD"
+   ```
+
 ## Disclaimer
 
 This project is for learning and defence. All testing is done only on my own lab machines.
