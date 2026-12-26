@@ -12,7 +12,7 @@ conn = pymysql.connect(
 )
 cursor = conn.cursor()             
 
-with open("sample_auth.txt") as f:
+with open("ssh_events.log") as f:
     for line in f:
         s = line.split()
 

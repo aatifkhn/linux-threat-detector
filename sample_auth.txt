@@ -10,3 +10,12 @@
 this line is not a login
 hello from me
 we got an email from the college
+2026-12-26T14:14:16.827821+05:30 ubuntu-target sshd-session[2797]: Failed password for invalid user admin from 192.168.52.128 port 43966 ssh2
+2026-12-26T14:14:22.569841+05:30 ubuntu-target sshd-session[2797]: Failed password for invalid user admin from 192.168.52.128 port 43966 ssh2
+2026-12-26T14:14:26.761956+05:30 ubuntu-target sshd-session[2797]: Failed password for invalid user admin from 192.168.52.128 port 43966 ssh2
+2026-12-26T14:14:39.435927+05:30 ubuntu-target sshd-session[2799]: Failed password for invalid user test from 192.168.52.128 port 46104 ssh2
+2026-12-26T14:14:44.374053+05:30 ubuntu-target sshd-session[2799]: Failed password for invalid user test from 192.168.52.128 port 46104 ssh2
+2026-12-26T14:14:47.249923+05:30 ubuntu-target sshd-session[2799]: Failed password for invalid user test from 192.168.52.128 port 46104 ssh2
+2026-12-26T14:15:00.038468+05:30 ubuntu-target sshd-session[2801]: Failed password for invalid user guest from 192.168.52.128 port 36550 ssh2
+2026-12-26T14:15:04.392845+05:30 ubuntu-target sshd-session[2801]: Failed password for invalid user guest from 192.168.52.128 port 36550 ssh2
+2026-12-26T14:15:09.848116+05:30 ubuntu-target sshd-session[2801]: Failed password for invalid user guest from 192.168.52.128 port 36550 ssh2
