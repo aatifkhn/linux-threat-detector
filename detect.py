@@ -30,10 +30,23 @@ for row in cursor.fetchall():
     time = row[1]
 
     if ip not in last_seen:
-        print(row[0], row[1], row[2])
+        print(f"MEDIUM: brute force attack from {row[0]} starting at {row[1]} with {row[2]} failures")
     elif time - last_seen[ip] > timedelta(minutes=5):
-        print(row[0], row[1], row[2])
+        print(f"MEDIUM: brute force attack from {row[0]} starting at {row[1]} with {row[2]} failures")
 
     last_seen[ip] = time
+
+cursor.execute("""SELECT a.source_ip, a.event_time, COUNT(*) AS total
+FROM events AS a
+JOIN events AS b
+  ON b.source_ip = a.source_ip
+  WHERE b.result = 'Failed' AND a.result = 'Accepted'
+  AND b.event_time BETWEEN a.event_time - INTERVAL 5 MINUTE AND a.event_time
+GROUP BY a.id
+HAVING COUNT(*) >= 3
+ORDER BY a.source_ip, a.event_time""")
+
+for row in cursor.fetchall():
+    print(f"HIGH: login succeeded from {row[0]} at {row[1]} after {row[2]} failures")
 
 conn.close()
