@@ -35,10 +35,15 @@ for row in cursor.fetchall():
         message = f"MEDIUM: brute force attack from {row[0]} starting at {row[1]} with {row[2]} failures"
         print(message)
         print(message, file=out)
+        cursor.execute("INSERT IGNORE INTO alerts (rule_name, severity, source_ip, event_time, total) VALUES (%s, %s, %s, %s, %s)",
+        ("brute_force", "MEDIUM", row[0], row[1], row[2]))
+
     elif time - last_seen[ip] > timedelta(minutes=5):
         message = f"MEDIUM: brute force attack from {row[0]} starting at {row[1]} with {row[2]} failures"
         print(message)
         print(message, file=out)
+        cursor.execute("INSERT IGNORE INTO alerts (rule_name, severity, source_ip, event_time, total) VALUES (%s, %s, %s, %s, %s)",
+        ("brute_force", "MEDIUM", row[0], row[1], row[2]))
 
     last_seen[ip] = time
 
@@ -56,6 +61,9 @@ for row in cursor.fetchall():
     message = f"HIGH: login succeeded from {row[0]} at {row[1]} after {row[2]} failures"
     print(message)
     print(message, file=out)
+
+    cursor.execute("INSERT IGNORE INTO alerts (rule_name, severity, source_ip, event_time, total) VALUES (%s, %s, %s, %s, %s)",
+    ("success_after_failures", "HIGH", row[0], row[1], row[2]))
 
 cursor.execute("""SELECT a.source_ip, a.event_time, COUNT(DISTINCT b.username) AS total
 FROM events AS a
@@ -77,12 +85,18 @@ for row in cursor.fetchall():
         message = f"MEDIUM: username guessing from {row[0]} starting at {row[1]} with {row[2]} different usernames"
         print(message)
         print(message, file=out)
+        cursor.execute("INSERT IGNORE INTO alerts (rule_name, severity, source_ip, event_time, total) VALUES (%s, %s, %s, %s, %s)",
+        ("username_guessing", "MEDIUM", row[0], row[1], row[2]))
+        
     elif time - last_seen_users[ip] > timedelta(minutes=5):
         message = f"MEDIUM: username guessing from {row[0]} starting at {row[1]} with {row[2]} different usernames"
         print(message)
         print(message, file=out)
+        cursor.execute("INSERT IGNORE INTO alerts (rule_name, severity, source_ip, event_time, total) VALUES (%s, %s, %s, %s, %s)",
+        ("username_guessing", "MEDIUM", row[0], row[1], row[2]))
 
     last_seen_users[ip] = time
 
 out.close()
+conn.commit()
 conn.close()
