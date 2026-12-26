@@ -13,6 +13,8 @@ conn = pymysql.connect(
 )
 cursor = conn.cursor()
 
+out = open("report.txt", "w")
+
 cursor.execute("""SELECT a.source_ip, a.event_time, COUNT(*) AS total
 FROM events AS a
 JOIN events AS b
@@ -30,9 +32,13 @@ for row in cursor.fetchall():
     time = row[1]
 
     if ip not in last_seen:
-        print(f"MEDIUM: brute force attack from {row[0]} starting at {row[1]} with {row[2]} failures")
+        message = f"MEDIUM: brute force attack from {row[0]} starting at {row[1]} with {row[2]} failures"
+        print(message)
+        print(message, file=out)
     elif time - last_seen[ip] > timedelta(minutes=5):
-        print(f"MEDIUM: brute force attack from {row[0]} starting at {row[1]} with {row[2]} failures")
+        message = f"MEDIUM: brute force attack from {row[0]} starting at {row[1]} with {row[2]} failures"
+        print(message)
+        print(message, file=out)
 
     last_seen[ip] = time
 
@@ -47,7 +53,9 @@ HAVING COUNT(*) >= 3
 ORDER BY a.source_ip, a.event_time""")
 
 for row in cursor.fetchall():
-    print(f"HIGH: login succeeded from {row[0]} at {row[1]} after {row[2]} failures")
+    message = f"HIGH: login succeeded from {row[0]} at {row[1]} after {row[2]} failures"
+    print(message)
+    print(message, file=out)
 
 cursor.execute("""SELECT a.source_ip, a.event_time, COUNT(DISTINCT b.username) AS total
 FROM events AS a
@@ -66,10 +74,15 @@ for row in cursor.fetchall():
     time = row[1]
 
     if ip not in last_seen_users:
-        print(f"MEDIUM: username guessing from {row[0]} starting at {row[1]} with {row[2]} different usernames")
+        message = f"MEDIUM: username guessing from {row[0]} starting at {row[1]} with {row[2]} different usernames"
+        print(message)
+        print(message, file=out)
     elif time - last_seen_users[ip] > timedelta(minutes=5):
-        print(f"MEDIUM: username guessing from {row[0]} starting at {row[1]} with {row[2]} different usernames")
+        message = f"MEDIUM: username guessing from {row[0]} starting at {row[1]} with {row[2]} different usernames"
+        print(message)
+        print(message, file=out)
 
     last_seen_users[ip] = time
 
+out.close()
 conn.close()
