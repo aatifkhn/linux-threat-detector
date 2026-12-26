@@ -49,4 +49,27 @@ ORDER BY a.source_ip, a.event_time""")
 for row in cursor.fetchall():
     print(f"HIGH: login succeeded from {row[0]} at {row[1]} after {row[2]} failures")
 
+cursor.execute("""SELECT a.source_ip, a.event_time, COUNT(DISTINCT b.username) AS total
+FROM events AS a
+JOIN events AS b
+  ON b.source_ip = a.source_ip
+  WHERE b.result = 'Failed' AND a.result = 'Failed'
+  AND b.event_time BETWEEN a.event_time AND a.event_time + INTERVAL 5 MINUTE
+GROUP BY a.id
+HAVING COUNT(DISTINCT b.username) >= 3
+ORDER BY a.source_ip, a.event_time""")
+
+last_seen_users = {}
+
+for row in cursor.fetchall():
+    ip = row[0]
+    time = row[1]
+
+    if ip not in last_seen_users:
+        print(f"MEDIUM: username guessing from {row[0]} starting at {row[1]} with {row[2]} different usernames")
+    elif time - last_seen_users[ip] > timedelta(minutes=5):
+        print(f"MEDIUM: username guessing from {row[0]} starting at {row[1]} with {row[2]} different usernames")
+
+    last_seen_users[ip] = time
+
 conn.close()
