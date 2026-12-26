@@ -103,4 +103,4 @@ Bash, Python, MySQL
 
 ## Disclaimer
 
-This project is for learning and defence. All testing is done only on my own lab machines..
+This project is for learning and defence. All testing is done only on my own lab machines.
