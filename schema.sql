@@ -17,8 +17,10 @@ CREATE TABLE alerts (
     severity VARCHAR(10),
     source_ip VARCHAR(45),
     event_time DATETIME(6),
+    username VARCHAR(100),
     total INT,
-    UNIQUE (event_time, source_ip, rule_name)
+    UNIQUE (event_time, source_ip, rule_name),
+    UNIQUE (event_time, username, rule_name)
 );
 
 CREATE TABLE sudo_events (
