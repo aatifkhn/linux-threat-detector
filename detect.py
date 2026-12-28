@@ -97,6 +97,38 @@ for row in cursor.fetchall():
 
     last_seen_users[ip] = time
 
+cursor.execute("""SELECT a.username, a.event_time, COUNT(*) AS total
+FROM sudo_events AS a
+JOIN sudo_events AS b
+ ON b.username = a.username
+ WHERE a.result = 'Failed' AND b.result = 'Failed'
+ AND b.event_time BETWEEN a.event_time AND a.event_time + INTERVAL 5 MINUTE
+GROUP BY a.id
+HAVING COUNT(*) >= 3
+ORDER BY a.username, a.event_time;""")
+
+last_seen_sudo = {}
+
+for row in cursor.fetchall():
+    username = row[0]
+    time = row[1]
+
+    if username not in last_seen_sudo:
+        message = f"MEDIUM: sudo failure from {row[0]} starting at {row[1]} with {row[2]} failures"
+        print(message)
+        print(message, file=out)
+        cursor.execute("INSERT IGNORE INTO alerts (rule_name, severity, username, event_time, total) VALUES (%s, %s, %s, %s, %s)",
+        ("sudo_failure", "MEDIUM", row[0], row[1], row[2]))
+
+    elif time - last_seen_sudo[username] > timedelta(minutes=5):
+        message = f"MEDIUM: sudo failure from {row[0]} starting at {row[1]} with {row[2]} failures"
+        print(message)
+        print(message, file=out)
+        cursor.execute("INSERT IGNORE INTO alerts (rule_name, severity, username, event_time, total) VALUES (%s, %s, %s, %s, %s)",
+        ("sudo_failure", "MEDIUM", row[0], row[1], row[2]))
+
+    last_seen_sudo[username] = time
+
 out.close()
 conn.commit()
 conn.close()
