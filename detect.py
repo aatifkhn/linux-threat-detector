@@ -129,6 +129,20 @@ for row in cursor.fetchall():
 
     last_seen_sudo[username] = time
 
+cursor.execute("""SELECT username, event_time, command
+FROM sudo_events
+WHERE command LIKE '%/var/log%'
+  AND (command LIKE '%/rm %' OR command LIKE '%/truncate %' OR command LIKE '%/shred %')
+ORDER BY event_time;""")
+
+for row in cursor.fetchall():
+
+    message = f"HIGH: log tampering from {row[0]} starting at {row[1]} using command {row[2]}"
+    print(message)
+    print(message, file=out)
+    cursor.execute("INSERT IGNORE INTO alerts (rule_name, severity, username, event_time, total) VALUES (%s, %s, %s, %s, %s)",
+    ("log_tampering", "HIGH", row[0], row[1], 1))
+
 out.close()
 conn.commit()
 conn.close()
