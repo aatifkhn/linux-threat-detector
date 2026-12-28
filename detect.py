@@ -143,6 +143,22 @@ for row in cursor.fetchall():
     cursor.execute("INSERT IGNORE INTO alerts (rule_name, severity, username, event_time, total) VALUES (%s, %s, %s, %s, %s)",
     ("log_tampering", "HIGH", row[0], row[1], 1))
 
+cursor.execute("""SELECT username, event_time, command
+FROM sudo_events
+WHERE command LIKE '%/usermod %'
+   OR command LIKE '%/gpasswd %'
+   OR command LIKE '%/deluser %'
+   OR command LIKE '%/visudo%'
+ORDER BY event_time;""")
+
+for row in cursor.fetchall():
+
+    message = f"HIGH: privilege change from {row[0]} at {row[1]} using command {row[2]}"
+    print(message)
+    print(message, file=out)
+    cursor.execute("INSERT IGNORE INTO alerts (rule_name, severity, username, event_time, total) VALUES (%s, %s, %s, %s, %s)",
+    ("privilege_change", "HIGH", row[0], row[1], 1))
+
 out.close()
 conn.commit()
 conn.close()
