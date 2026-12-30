@@ -174,6 +174,20 @@ for row in cursor.fetchall():
     cursor.execute("INSERT IGNORE INTO alerts (rule_name, severity, username, event_time, total) VALUES (%s, %s, %s, %s, %s)",
     ("root_shell", "HIGH", row[0], row[1], 1))
 
+cursor.execute("""SELECT username, event_time, command
+FROM sudo_events
+WHERE command LIKE '%/useradd %'
+   OR command LIKE '%/adduser %'
+ORDER BY event_time;""")
+
+for row in cursor.fetchall():
+
+    message = f"HIGH: new user was added by {row[0]} at {row[1]} using command {row[2]}"
+    print(message)
+    print(message, file=out)
+    cursor.execute("INSERT IGNORE INTO alerts (rule_name, severity, username, event_time, total) VALUES (%s, %s, %s, %s, %s)",
+    ("new_user", "HIGH", row[0], row[1], 1))
+
 out.close()
 conn.commit()
 conn.close()
