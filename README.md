@@ -2,7 +2,7 @@
 
 A tool that reads SSH and sudo logs from a Linux server, stores the events in MySQL, detects suspicious activity and raises alerts.
 
-**Status:** 7 detection rules working, tested in my own lab.
+**Status:** 8 detection rules working, tested in my own lab.
 
 ## Why this project
 
@@ -44,6 +44,7 @@ Running the scripts again does not store the same event or alert twice.
 | Log tampering | HIGH | `rm`, `truncate` or `shred` is run with sudo on a path containing `/var/log` |
 | Privilege change | HIGH | `usermod`, `gpasswd`, `deluser` or `visudo` is run with sudo |
 | Root shell | HIGH | A root shell is opened with `sudo -i` or `sudo su` |
+| New user | HIGH | `useradd` or `adduser` is run with sudo |
 
 For brute force, username guessing and repeated sudo failures, windows that start within 5 minutes of the previous one are grouped into a single alert. The other sudo rules raise one alert per command.
 
@@ -118,7 +119,6 @@ HIGH: root shell was opened by aatif at 2026-12-28 09:35:39.390468 using command
 
 ## Planned
 
-- [ ] New user accounts and group additions
 - [ ] MITRE ATT&CK mapping
 - [ ] Live monitoring
 - [ ] Dashboard and CSV export
