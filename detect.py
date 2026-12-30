@@ -159,6 +159,21 @@ for row in cursor.fetchall():
     cursor.execute("INSERT IGNORE INTO alerts (rule_name, severity, username, event_time, total) VALUES (%s, %s, %s, %s, %s)",
     ("privilege_change", "HIGH", row[0], row[1], 1))
 
+cursor.execute("""SELECT username, event_time, command
+FROM sudo_events
+WHERE command = '/usr/bin/bash'
+	OR command = '/usr/bin/su'
+	OR command LIKE '/usr/bin/su %'
+ORDER BY event_time;""")
+
+for row in cursor.fetchall():
+
+    message = f"HIGH: root shell was opened by {row[0]} at {row[1]} using command {row[2]}"
+    print(message)
+    print(message, file=out)
+    cursor.execute("INSERT IGNORE INTO alerts (rule_name, severity, username, event_time, total) VALUES (%s, %s, %s, %s, %s)",
+    ("root_shell", "HIGH", row[0], row[1], 1))
+
 out.close()
 conn.commit()
 conn.close()
