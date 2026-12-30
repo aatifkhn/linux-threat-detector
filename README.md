@@ -1,8 +1,8 @@
 # Linux Threat Detector
 
-A tool that reads SSH login logs from a Linux server, stores them in MySQL, detects password-guessing attacks and raises alerts.
+A tool that reads SSH and sudo logs from a Linux server, stores the events in MySQL, detects suspicious activity and raises alerts.
 
-**Status:** SSH detection working and tested against a Hydra attack in my own lab.
+**Status:** 7 detection rules working, tested in my own lab.
 
 ## Why this project
 
@@ -11,18 +11,24 @@ Attacks leave traces in Linux logs, but the logs are long and hard to check by h
 ## How it works
 
 ```
-/var/log/auth.log -> collect.sh -> parser.py -> MySQL -> detect.py -> alerts
+/var/log/auth.log -> collect.sh -> parser.py      -> MySQL -> detect.py -> alerts
+                                   sudo_parser.py
 ```
 
 | File | What it does |
 |---|---|
-| `collect.sh` | Saves SSH login lines from `auth.log` to `ssh_events.log` |
-| `parser.py` | Extracts time, result, username and source IP, and stores them without duplicates |
-| `schema.sql` | Creates the database with the `events` and `alerts` tables |
+| `collect.sh` | Saves SSH login lines to `ssh_events.log` and sudo lines to `sudo_events.log`, from `auth.log` and `auth.log.1` |
+| `parser.py` | Extracts time, result, username and source IP from SSH lines and stores them |
+| `sudo_parser.py` | Extracts time, username and command (or failed attempt) from sudo lines and stores them |
+| `schema.sql` | Creates the database with the `events`, `sudo_events` and `alerts` tables |
 | `detect.py` | Runs the detection rules, prints alerts and saves them to `report.txt` and MySQL |
-| `sample_auth.txt` | Example log lines from my lab |
+| `sample_auth.txt` | Example SSH log lines from my lab, including bad lines used to test the parser |
+
+Running the scripts again does not store the same event or alert twice.
 
 ## Detection rules
+
+### SSH
 
 | Rule | Severity | Raised when |
 |---|---|---|
@@ -30,7 +36,16 @@ Attacks leave traces in Linux logs, but the logs are long and hard to check by h
 | Success after failures | HIGH | A login succeeds after 3 or more failures from the same IP in the previous 5 minutes |
 | Username guessing | MEDIUM | One IP fails with 3 or more different usernames within 5 minutes |
 
-For brute force and username guessing, windows that start within 5 minutes of the previous one are grouped into a single alert.
+### sudo
+
+| Rule | Severity | Raised when |
+|---|---|---|
+| Repeated sudo failures | MEDIUM | One user has 3 or more failed sudo attempts within 5 minutes |
+| Log tampering | HIGH | `rm`, `truncate` or `shred` is run with sudo on a path containing `/var/log` |
+| Privilege change | HIGH | `usermod`, `gpasswd`, `deluser` or `visudo` is run with sudo |
+| Root shell | HIGH | A root shell is opened with `sudo -i` or `sudo su` |
+
+For brute force, username guessing and repeated sudo failures, windows that start within 5 minutes of the previous one are grouped into a single alert. The other sudo rules raise one alert per command.
 
 ## Setup
 
@@ -68,31 +83,42 @@ Run these from the project folder:
 ```bash
 ./collect.sh
 python3 parser.py
+python3 sudo_parser.py
 python3 detect.py
 ```
 
 ## Testing
 
-- **Lab:** Kali Linux (attacker) and Ubuntu Server (target) as VMware virtual machines
-- **Attack:** Hydra against a temporary test account with a weak password
-- **Result:** the detector raised both the brute force and the success-after-failures alerts
+All testing was done on two VMware virtual machines: Kali Linux (attacker) and Ubuntu Server (target).
+
+- **SSH rules:** a Hydra attack against a temporary test account, plus failed logins with fake usernames
+- **sudo rules:** wrong passwords on purpose, commands on a dummy log file, changes to a temporary user, and opening root shells
+
+Example alerts:
 
 ```
 MEDIUM: brute force attack from 192.168.52.128 starting at 2026-12-26 14:54:07.001287 with 7 failures
 HIGH: login succeeded from 192.168.52.128 at 2026-12-26 14:54:10.017308 after 5 failures
+MEDIUM: sudo failure from aatif starting at 2026-12-28 08:18:36.762438 with 3 failures
+HIGH: log tampering from aatif starting at 2026-12-28 09:00:15.762079 using command /usr/bin/rm /var/log/test.log
+HIGH: root shell was opened by aatif at 2026-12-28 09:35:39.390468 using command /usr/bin/bash
 ```
 
 ## Current limitations
 
 - Runs manually, not as live monitoring
-- Checks SSH password logins only
-- Reads the current `auth.log`, not older rotated logs
+- Checks SSH password logins only, not key logins
+- Reads `auth.log` and `auth.log.1`, not older compressed logs
 - Thresholds are fixed in the code
+- A grouped alert shows the count from its first 5-minute window, not the total for the whole attack
+- Log tampering is missed if the command does not contain `/var/log` (for example `cd /var/log` and then `sudo rm auth.log`), or if another tool is used to change a log
+- Root shells opened in other ways (for example with a different shell) are not detected
+- Commands typed inside a root shell are not logged by sudo, so the tool cannot see them
+- Normal admin work also raises alerts, so each alert needs a human to check it
 
 ## Planned
 
-- [ ] Sudo misuse detection
-- [ ] New user accounts and group changes
+- [ ] New user accounts and group additions
 - [ ] MITRE ATT&CK mapping
 - [ ] Live monitoring
 - [ ] Dashboard and CSV export
